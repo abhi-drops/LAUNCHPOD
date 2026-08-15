@@ -6,6 +6,7 @@ mod settings_store;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             launcher::open_in_iterm,
             launcher::open_in_vscode,
