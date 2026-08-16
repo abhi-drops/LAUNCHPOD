@@ -18,6 +18,12 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 h1,
 h2,
 h3 {
@@ -40,13 +46,6 @@ h3 {
   margin-bottom: 2.5rem;
 }
 
-.dashboard-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.85em;
-}
-
 .wordmark {
   font-weight: 800;
   font-size: 2.25rem;
@@ -60,6 +59,10 @@ h3 {
 }
 
 .theme-toggle {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 5;
   background: var(--panel);
   border-color: var(--hairline);
   width: 38px;
@@ -70,6 +73,7 @@ h3 {
   align-items: center;
   justify-content: center;
   font-size: 1rem;
+  box-shadow: var(--shadow-sm);
 }
 
 /* ---------- Base form controls ---------- */

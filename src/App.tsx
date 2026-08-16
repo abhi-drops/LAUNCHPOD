@@ -105,19 +105,18 @@ function App() {
           } as CSSProperties
         }
       />
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={cycleTheme}
+        title={`Theme: ${settings.theme}`}
+        aria-label={`Theme: ${settings.theme}`}
+      >
+        {THEME_ICON[settings.theme]}
+      </button>
+
       <header className="dashboard-header">
-        <div className="dashboard-header-top">
-          <h1 className="wordmark">LAUNCHPOD</h1>
-          <button
-            type="button"
-            className="theme-toggle"
-            onClick={cycleTheme}
-            title={`Theme: ${settings.theme}`}
-            aria-label={`Theme: ${settings.theme}`}
-          >
-            {THEME_ICON[settings.theme]}
-          </button>
-        </div>
+        <h1 className="wordmark">LAUNCHPOD</h1>
         <p className="dashboard-tagline">Focus on development, not switching.</p>
       </header>
 
