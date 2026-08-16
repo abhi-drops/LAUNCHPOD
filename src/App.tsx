@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Toaster, toast } from "sonner";
 import "./App.css";
 import type { Project, Settings, Theme } from "./types";
 import { listProjects } from "./lib/projectStore";
@@ -27,28 +28,23 @@ type QuickActionButtonProps<T> = {
 
 function QuickActionButton<T>({ label, busyLabel, onRun, formatMessage }: QuickActionButtonProps<T>) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
 
   async function handleClick() {
     setBusy(true);
-    setMessage("");
     try {
       const result = await onRun();
-      setMessage(formatMessage(result));
+      toast.success(formatMessage(result));
     } catch (e) {
-      setMessage(`Failed — ${e}`);
+      toast.error(`${label} failed`, { description: String(e) });
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="quick-action">
-      <button type="button" onClick={handleClick} disabled={busy}>
-        {busy ? busyLabel : label}
-      </button>
-      {message && <span className="status-rail-message">{message}</span>}
-    </div>
+    <button type="button" onClick={handleClick} disabled={busy}>
+      {busy ? busyLabel : label}
+    </button>
   );
 }
 
@@ -90,6 +86,25 @@ function App() {
 
   return (
     <main className="dashboard">
+      <Toaster
+        theme={settings.theme}
+        position="top-right"
+        style={
+          {
+            "--normal-bg": "var(--panel)",
+            "--normal-border": "var(--hairline)",
+            "--normal-text": "var(--ink)",
+            "--success-bg": "var(--panel)",
+            "--success-border": "var(--launch)",
+            "--success-text": "var(--ink)",
+            "--error-bg": "var(--panel)",
+            "--error-border": "var(--stop)",
+            "--error-text": "var(--ink)",
+            "--border-radius": "var(--radius-md)",
+            fontFamily: "var(--font-ui)",
+          } as CSSProperties
+        }
+      />
       <header className="dashboard-header">
         <div className="dashboard-header-top">
           <h1 className="wordmark">LAUNCHPOD</h1>

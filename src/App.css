@@ -709,18 +709,6 @@ button {
   flex-wrap: wrap;
 }
 
-.status-rail-message {
-  align-self: center;
-  color: var(--ink-muted);
-  font-size: 0.88em;
-}
-
-.quick-action {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-}
-
 .shared-service-bar {
   display: flex;
   gap: 0.5em;
