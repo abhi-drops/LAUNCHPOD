@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Project, ServiceRow } from "../types";
-import { saveProject } from "../lib/projectStore";
+import { deleteProject, saveProject } from "../lib/projectStore";
 import ServiceRowEditor from "./ServiceRowEditor";
 import IconPicker from "./IconPicker";
 import ColorSwatchPicker from "./ColorSwatchPicker";
@@ -13,6 +13,7 @@ type Props = {
   project: Project | null; // null = creating a new project
   onClose: () => void;
   onSaved: (project: Project) => void;
+  onDeleted?: (id: string) => void;
 };
 
 function emptyProject(): Project {
@@ -39,9 +40,10 @@ function emptyRow(): ServiceRow {
   };
 }
 
-function ProjectEditorModal({ project, onClose, onSaved }: Props) {
+function ProjectEditorModal({ project, onClose, onSaved, onDeleted }: Props) {
   const [draft, setDraft] = useState<Project>(project ?? emptyProject());
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   function updateRow(updated: ServiceRow) {
     setDraft({
@@ -67,6 +69,18 @@ function ProjectEditorModal({ project, onClose, onSaved }: Props) {
       onClose();
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!project) return;
+    setDeleting(true);
+    try {
+      await deleteProject(project.id);
+      onDeleted?.(project.id);
+      onClose();
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -106,6 +120,11 @@ function ProjectEditorModal({ project, onClose, onSaved }: Props) {
         </button>
 
         <div className="modal-actions">
+          {project && (
+            <button type="button" onClick={handleDelete} disabled={deleting} className="ghost-danger">
+              {deleting ? "Deleting…" : "Delete"}
+            </button>
+          )}
           <button type="button" onClick={onClose}>
             Cancel
           </button>

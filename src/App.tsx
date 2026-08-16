@@ -2,47 +2,62 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import type { Project } from "./types";
 import { listProjects } from "./lib/projectStore";
+import ProjectGrid from "./components/ProjectGrid";
+import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
 
-// TEMPORARY checkpoint-5 test harness: a bare project list + editor, enough
-// to exercise CRUD end-to-end. Replaced by ProjectGrid/ProjectCard and the
-// real dashboard in checkpoint 7.
+type ModalState =
+  | { kind: "none" }
+  | { kind: "launch"; project: Project }
+  | { kind: "edit"; project: Project | null };
+
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [editing, setEditing] = useState<Project | null | "new">(null);
+  const [modal, setModal] = useState<ModalState>({ kind: "none" });
 
   useEffect(() => {
     listProjects().then(setProjects);
   }, []);
 
-  function handleSaved(project: Project) {
+  function upsert(project: Project) {
     setProjects((prev) => {
       const exists = prev.some((p) => p.id === project.id);
       return exists ? prev.map((p) => (p.id === project.id ? project : p)) : [...prev, project];
     });
   }
 
-  return (
-    <main className="container">
-      <h1>LAUNCHPOD</h1>
-      <button type="button" onClick={() => setEditing("new")}>
-        + New Project
-      </button>
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {projects.map((p) => (
-          <li key={p.id}>
-            <button type="button" onClick={() => setEditing(p)}>
-              {p.name} ({p.services.length} services)
-            </button>
-          </li>
-        ))}
-      </ul>
+  function remove(id: string) {
+    setProjects((prev) => prev.filter((p) => p.id !== id));
+  }
 
-      {editing !== null && (
+  return (
+    <main className="dashboard">
+      <header className="dashboard-header">
+        <h1>LAUNCHPOD</h1>
+        <p>Focus on development, not switching.</p>
+      </header>
+
+      <ProjectGrid
+        projects={projects}
+        onOpenProject={(project) => setModal({ kind: "launch", project })}
+        onNewProject={() => setModal({ kind: "edit", project: null })}
+      />
+
+      {modal.kind === "launch" && (
+        <ProjectLaunchModal
+          project={modal.project}
+          onClose={() => setModal({ kind: "none" })}
+          onUpdated={upsert}
+          onEdit={() => setModal({ kind: "edit", project: modal.project })}
+        />
+      )}
+
+      {modal.kind === "edit" && (
         <ProjectEditorModal
-          project={editing === "new" ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={handleSaved}
+          project={modal.project}
+          onClose={() => setModal({ kind: "none" })}
+          onSaved={upsert}
+          onDeleted={remove}
         />
       )}
     </main>
