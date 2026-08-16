@@ -546,25 +546,6 @@ button {
   background: var(--field);
 }
 
-.command-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.command-preview pre {
-  margin: 0;
-  background: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-md);
-  padding: 0.85em 1em;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: var(--ink);
-}
-
 .launch-row-name {
   font-weight: 500;
 }

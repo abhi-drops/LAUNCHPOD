@@ -52,8 +52,6 @@ function CommandEditorModal({
     onClose();
   }
 
-  const preview = joinCommandSteps(steps);
-
   return (
     <div className="modal-backdrop">
       <div className="modal command-modal">
@@ -130,11 +128,6 @@ function CommandEditorModal({
               </div>
             </div>
           )}
-
-          <div className="command-preview">
-            <span className="field-label">Preview</span>
-            <pre>{preview || "No command — just opens the folder"}</pre>
-          </div>
         </div>
 
         <footer className="modal-actions">
