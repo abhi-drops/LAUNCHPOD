@@ -579,25 +579,34 @@ button {
   width: min(420px, 92vw);
 }
 
+.about-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.about-brand-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.about-brand-title {
+  font-family: var(--font-wordmark);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink);
+}
+
 .about-body {
-  padding: 0.5rem 2rem 1.5rem;
+  padding: 1.5rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 0.2rem;
-}
-
-.about-avatar {
-  width: 76px;
-  height: 76px;
-  border-radius: var(--radius-lg);
-  background: #3fa34d14;
-  border: 2px solid var(--launch);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.75rem;
 }
 
 .about-name {

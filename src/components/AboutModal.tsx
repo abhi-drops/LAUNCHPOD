@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { getIcon } from "../lib/icons";
+import rocketLogo from "../assets/rocket.png";
 
 type Props = {
   onClose: () => void;
@@ -9,20 +9,20 @@ const EMAIL = "abhinand4work@gmail.com";
 const LINKEDIN_URL = "https://www.linkedin.com/in/abhinand-a-s-";
 
 function AboutModal({ onClose }: Props) {
-  const Icon = getIcon("Rocket");
-
   return (
     <div className="modal-backdrop">
       <div className="modal about-modal">
         <header className="modal-topbar">
-          <h2>About</h2>
+          <div className="about-brand">
+            <img src={rocketLogo} alt="" className="about-brand-logo" />
+            <h2 className="about-brand-title">LAUNCHPOD</h2>
+          </div>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
             ✕
           </button>
         </header>
 
         <div className="about-body">
-          <div className="about-avatar">{Icon && <Icon size={40} primaryColor="#3FA34D" />}</div>
           <p className="about-name">Abhinand A S</p>
           <p className="about-role">Web fullstack developer</p>
 
