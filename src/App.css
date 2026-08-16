@@ -1,7 +1,7 @@
 :root {
   font-family: var(--font-ui);
   font-size: 16px;
-  line-height: 24px;
+  line-height: 1.5;
   font-weight: 400;
 
   color: var(--ink);
@@ -14,63 +14,113 @@
   -webkit-text-size-adjust: 100%;
 }
 
+* {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-wordmark);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ---------- Dashboard shell ---------- */
+
 .dashboard {
   margin: 0;
-  padding: 2rem;
-  padding-bottom: 4rem;
+  padding: 2.5rem 2rem;
+  padding-bottom: 5rem;
+  min-height: 100vh;
 }
 
 .dashboard-header {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 }
 
 .dashboard-header-top {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75em;
+  gap: 0.85em;
 }
 
 .wordmark {
-  font-family: var(--font-wordmark);
-  font-weight: 700;
-  font-size: 2rem;
-  margin: 0;
+  font-weight: 800;
+  font-size: 2.25rem;
+  letter-spacing: -0.01em;
 }
 
 .dashboard-tagline {
   color: var(--ink-muted);
-  margin-top: 0.25em;
+  margin-top: 0.4em;
+  font-size: 0.95rem;
 }
 
 .theme-toggle {
-  background: transparent;
+  background: var(--panel);
   border-color: var(--hairline);
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
 }
+
+/* ---------- Base form controls ---------- */
 
 input,
 button {
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--hairline);
-  padding: 0.6em 1.2em;
-  font-size: 1em;
+  padding: 0.65em 1.15em;
+  font-size: 0.95rem;
   font-weight: 500;
   font-family: inherit;
   color: var(--ink);
   background-color: var(--panel);
-  transition: border-color 0.25s;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.1s ease,
+    box-shadow 0.15s ease;
+}
+
+input {
+  font-weight: 400;
+  background-color: var(--field);
+}
+
+input::placeholder {
+  color: var(--ink-muted);
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--launch);
+  outline-offset: 2px;
 }
 
 button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   border-color: var(--launch);
 }
-button:active {
-  border-color: var(--launch);
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 input,
@@ -78,119 +128,16 @@ button {
   outline: none;
 }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal {
-  background: var(--panel);
-  color: inherit;
-  padding: 1.5em;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 640px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-  text-align: left;
-}
-
-.modal h2 {
-  font-family: var(--font-wordmark);
-  margin: 0;
-}
-
-.project-header-fields {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-}
-
-.color-swatch-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4em;
-  align-items: center;
-}
-
-.swatch {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  padding: 0;
-  border: 2px solid transparent;
-}
-
-.swatch.selected {
-  border-color: var(--ink);
-}
-
-.color-hex-input {
-  width: 6.5em;
-  font-family: var(--font-mono);
-}
-
-.icon-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-}
-
-.icon-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-  gap: 0.25em;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.icon-picker-item {
-  padding: 0.4em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-picker-item.selected {
+.btn-primary {
+  background: var(--launch);
   border-color: var(--launch);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
 
-.service-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-}
-
-.service-row {
-  display: grid;
-  grid-template-columns: auto 1fr auto 2fr auto auto;
-  gap: 0.5em;
-  align-items: center;
-}
-
-.service-row > * {
-  min-width: 0;
-}
-
-.service-row button {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.service-row-command {
-  font-family: var(--font-mono);
-}
-
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5em;
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  border-color: var(--launch);
 }
 
 .ghost-danger {
@@ -200,10 +147,356 @@ button {
   color: var(--stop);
 }
 
+.ghost-danger:hover:not(:disabled) {
+  background: var(--stop);
+  color: #ffffff;
+}
+
+/* ---------- Modal shell ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 17, 12, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  background: var(--panel);
+  color: inherit;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  overflow: hidden;
+}
+
+.modal-wide {
+  width: 90vw;
+  height: 90vh;
+  max-width: 1400px;
+}
+
+.modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--hairline);
+  flex: 0 0 auto;
+}
+
+.modal-topbar h2 {
+  font-size: 1.4rem;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border-color: transparent;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover {
+  background: var(--field);
+  border-color: var(--hairline);
+}
+
+.modal-split {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.modal-pane {
+  padding: 2rem;
+}
+
+/* ---------- Editor / launch modal: appearance pane (30%) ---------- */
+
+.modal-pane-appearance {
+  flex: 0 0 30%;
+  max-width: 30%;
+  border-right: 1px solid var(--hairline);
+  background: linear-gradient(var(--pane-tint), var(--pane-tint)), var(--field);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  overflow-y: auto;
+}
+
+.identity-preview {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.field-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+}
+
+.field-group-grow {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.field-lg {
+  font-family: var(--font-wordmark);
+  font-size: 1.15rem;
+  font-weight: 600;
+  padding: 0.7em 0.9em;
+  width: 100%;
+}
+
+.identity-name {
+  font-family: var(--font-wordmark);
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.identity-stat {
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.edit-project-btn {
+  margin-top: auto;
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+/* ---------- Editor / launch modal: config pane (70%) ---------- */
+
+.modal-pane-config {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+}
+
+.pane-heading {
+  flex: 0 0 auto;
+}
+
+.pane-heading h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.2rem;
+}
+
+.pane-heading p {
+  color: var(--ink-muted);
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.service-table-head,
+.launch-table-head {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.service-table-head {
+  grid-template-columns: 28px 1fr 1.6fr 1.6fr 120px 32px;
+}
+
+.launch-table-head {
+  grid-template-columns: 28px 1fr 2fr 120px;
+}
+
+.service-table-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-right: 2px;
+}
+
+.empty-hint {
+  color: var(--ink-muted);
+  padding: 2.5rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-md);
+  margin: 0;
+}
+
+.add-row-btn {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.service-row,
+.launch-row {
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--field);
+  border: 1px solid var(--hairline);
+}
+
+.service-row {
+  grid-template-columns: 28px 1fr 1.6fr 1.6fr 120px 32px;
+}
+
+.launch-row {
+  grid-template-columns: 28px 1fr 2fr 120px;
+}
+
+.service-row > *,
+.launch-row > * {
+  min-width: 0;
+}
+
+.service-row button,
+.launch-row button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-row-command {
+  font-family: var(--font-mono);
+}
+
+.launch-row-name {
+  font-weight: 500;
+}
+
+.launch-row-path {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open-with-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+/* ---------- Color / icon pickers ---------- */
+
+.color-swatch-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  align-items: center;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-sm);
+}
+
+.swatch.selected {
+  border-color: var(--ink);
+}
+
+.color-hex-input {
+  width: 7em;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.icon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.icon-picker-grid {
+  height: 260px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  align-content: flex-start;
+  gap: 0.35em;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.icon-picker-item {
+  padding: 0.45em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+}
+
+.icon-picker-item.selected {
+  border-color: var(--launch);
+  background: var(--panel);
+}
+
+/* ---------- Modal footer ---------- */
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6em;
+  padding: 1.25rem 2rem;
+  border-top: 1px solid var(--hairline);
+  flex: 0 0 auto;
+}
+
+/* ---------- Project grid / cards ---------- */
+
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.1rem;
 }
 
 .project-card {
@@ -211,56 +504,59 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5em;
+  gap: 0.6em;
   aspect-ratio: 1;
-  border-width: 2px;
+  border-width: 1px;
   border-style: solid;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.project-card:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
 }
 
 .project-card-new {
   border-style: dashed;
   border-color: var(--hairline);
   background: transparent;
+  box-shadow: none;
+  color: var(--ink-muted);
 }
 
 .project-card-name {
   font-family: var(--font-wordmark);
-  font-weight: 700;
+  font-weight: 600;
+  font-size: 0.95rem;
   text-align: center;
 }
 
-.launch-row {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  gap: 0.5em;
-  align-items: center;
-}
-
-.launch-row-path {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* ---------- Status log ---------- */
 
 .status-log {
+  flex: 0 0 auto;
   background: var(--canvas);
-  padding: 0.75em;
-  border-radius: 8px;
+  padding: 0.85em 1em;
+  border-radius: var(--radius-md);
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: 0.82rem;
   white-space: pre-wrap;
+  border: 1px solid var(--hairline);
 }
+
+/* ---------- Bottom status rail ---------- */
 
 .status-rail {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0.75em 1.5em;
+  padding: 0.85em 1.75em;
   border-top: 1px solid var(--hairline);
   background: var(--panel);
 }
@@ -275,7 +571,7 @@ button {
 .status-rail-message {
   align-self: center;
   color: var(--ink-muted);
-  font-size: 0.9em;
+  font-size: 0.88em;
 }
 
 .shared-service-bar {
@@ -294,7 +590,7 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 0.4em;
+  margin-right: 0.45em;
 }
 
 .status-dot.online {
@@ -309,16 +605,16 @@ button {
   position: absolute;
   bottom: 100%;
   left: 0;
-  margin-bottom: 0.4em;
+  margin-bottom: 0.5em;
   display: flex;
   flex-direction: column;
-  gap: 0.25em;
+  gap: 0.3em;
   background: var(--panel);
   border: 1px solid var(--hairline);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.4em;
   min-width: 8em;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 .shared-service-pill-new {
@@ -334,11 +630,13 @@ button {
 
 .shared-service-add-form input {
   font-family: var(--font-mono);
+  font-size: 0.85rem;
 }
 
-/* Icon plays its hover animation for the duration of an in-flight launch,
+/* ---------- Launch icon animation ----------
+   Icon plays its hover animation for the duration of an in-flight launch,
    independent of real mouse hover — the one moving, colorful signal of
-   launch progress against an otherwise calm ink-on-paper interface. */
+   launch progress against an otherwise calm interface. */
 @keyframes launch-icon-pulse {
   0%,
   100% {
@@ -351,4 +649,49 @@ button {
 
 .launch-icon-active {
   animation: launch-icon-pulse 800ms ease-in-out infinite;
+}
+
+/* ---------- Responsive ----------
+   The window has a 720x560 minimum size (tauri.conf.json), so this only
+   needs to keep the two-pane modal usable right at that floor, not
+   collapse to a phone-width layout. */
+
+@media (max-width: 760px) {
+  .modal-wide {
+    width: 96vw;
+    height: 94vh;
+  }
+
+  .modal-split {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .modal-pane-appearance {
+    flex: 0 0 auto;
+    max-width: none;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .service-table-head,
+  .launch-table-head {
+    display: none;
+  }
+
+  .service-row,
+  .launch-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-icon-active {
+    animation: none;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
 }

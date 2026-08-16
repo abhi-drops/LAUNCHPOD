@@ -32,6 +32,7 @@ function LaunchRow({ row, onChange }: LaunchRowProps) {
       <button
         type="button"
         disabled={!row.enabled}
+        className="open-with-toggle"
         onClick={() =>
           onChange({
             ...row,
@@ -102,41 +103,82 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
   }
 
   const Icon = getIcon(project.icon.name);
+  const enabledCount = rows.filter((r) => r.enabled).length;
 
   return (
     <div className="modal-backdrop">
-      <div className="modal" style={{ borderTop: `4px solid ${project.color}` }}>
-        <div className="project-header-fields">
-          {Icon && (
-            <span className={launching ? "launch-icon-active" : undefined}>
-              <Icon size={32} primaryColor={project.color} />
-            </span>
-          )}
+      <div className="modal modal-wide">
+        <header className="modal-topbar">
           <h2>{project.name}</h2>
-          <button type="button" onClick={onEdit} aria-label="Edit project" title="Edit project">
-            ⚙
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+            ✕
           </button>
+        </header>
+
+        <div className="modal-split">
+          <div
+            className="modal-pane modal-pane-appearance"
+            style={{ ["--pane-tint" as string]: `${project.color}14` }}
+          >
+            <div
+              className={launching ? "identity-preview launch-icon-active" : "identity-preview"}
+              style={{ borderColor: project.color }}
+            >
+              {Icon && <Icon size={56} primaryColor={project.color} />}
+            </div>
+
+            <p className="identity-name">{project.name}</p>
+            <p className="identity-stat">
+              {enabledCount} of {rows.length} service{rows.length === 1 ? "" : "s"} enabled
+            </p>
+
+            <button type="button" className="edit-project-btn" onClick={onEdit}>
+              ⚙ Edit project
+            </button>
+          </div>
+
+          <div className="modal-pane modal-pane-config">
+            <div className="pane-heading">
+              <h3>Services</h3>
+              <p>Choose what to open, then launch.</p>
+            </div>
+
+            {rows.length > 0 && (
+              <div className="launch-table-head">
+                <span />
+                <span>Name</span>
+                <span>Location</span>
+                <span>Opens in</span>
+              </div>
+            )}
+
+            <div className="service-table-body">
+              {rows.map((row) => (
+                <LaunchRow key={row.id} row={row} onChange={updateRow} />
+              ))}
+            </div>
+
+            {status.length > 0 && <pre className="status-log">{status.join("\n")}</pre>}
+          </div>
         </div>
 
-        <div className="service-rows">
-          {rows.map((row) => (
-            <LaunchRow key={row.id} row={row} onChange={updateRow} />
-          ))}
-        </div>
-
-        {status.length > 0 && <pre className="status-log">{status.join("\n")}</pre>}
-
-        <div className="modal-actions">
+        <footer className="modal-actions">
           <button type="button" onClick={onClose}>
             Close
           </button>
           <button type="button" onClick={resetToDefaults}>
-            Reset to Defaults
+            Reset to defaults
           </button>
-          <button type="button" onClick={handleLaunch} disabled={launching}>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ background: project.color }}
+            onClick={handleLaunch}
+            disabled={launching || enabledCount === 0}
+          >
             {launching ? "Launching…" : "Launch"}
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );
