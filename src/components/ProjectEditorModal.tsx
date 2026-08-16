@@ -2,10 +2,12 @@ import { useState } from "react";
 import type { Project, ServiceRow } from "../types";
 import { saveProject } from "../lib/projectStore";
 import ServiceRowEditor from "./ServiceRowEditor";
+import IconPicker from "./IconPicker";
+import ColorSwatchPicker from "./ColorSwatchPicker";
+import { getIcon } from "../lib/icons";
 
-// Icon/color pickers land in checkpoint 6 — fixed placeholders until then.
-const PLACEHOLDER_ICON = { set: "lucide" as const, name: "Rocket" };
-const PLACEHOLDER_COLOR = "#3FA34D";
+const DEFAULT_ICON = { set: "lucide" as const, name: "Rocket" };
+const DEFAULT_COLOR = "#3FA34D";
 
 type Props = {
   project: Project | null; // null = creating a new project
@@ -18,8 +20,8 @@ function emptyProject(): Project {
   return {
     id: crypto.randomUUID(),
     name: "",
-    color: PLACEHOLDER_COLOR,
-    icon: PLACEHOLDER_ICON,
+    color: DEFAULT_COLOR,
+    icon: DEFAULT_ICON,
     services: [],
     createdAt: now,
     updatedAt: now,
@@ -68,15 +70,26 @@ function ProjectEditorModal({ project, onClose, onSaved }: Props) {
     }
   }
 
+  const SelectedIcon = getIcon(draft.icon.name);
+
   return (
     <div className="modal-backdrop">
       <div className="modal">
         <h2>{project ? "Edit Project" : "New Project"}</h2>
-        <input
-          value={draft.name}
-          placeholder="Project name"
-          onChange={(e) => setDraft({ ...draft, name: e.currentTarget.value })}
+        <div className="project-header-fields">
+          {SelectedIcon && <SelectedIcon size={32} primaryColor={draft.color} />}
+          <input
+            value={draft.name}
+            placeholder="Project name"
+            onChange={(e) => setDraft({ ...draft, name: e.currentTarget.value })}
+          />
+        </div>
+
+        <ColorSwatchPicker
+          value={draft.color}
+          onChange={(color) => setDraft({ ...draft, color })}
         />
+        <IconPicker value={draft.icon} onChange={(icon) => setDraft({ ...draft, icon })} />
 
         <div className="service-rows">
           {draft.services.map((row) => (

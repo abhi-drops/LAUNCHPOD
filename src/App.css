@@ -117,6 +117,60 @@ button {
   text-align: left;
 }
 
+.project-header-fields {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.color-swatch-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  align-items: center;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid transparent;
+}
+
+.swatch.selected {
+  border-color: var(--ink, #232323);
+}
+
+.color-hex-input {
+  width: 6.5em;
+}
+
+.icon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 0.25em;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.icon-picker-item {
+  padding: 0.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-picker-item.selected {
+  border-color: var(--launch, #3fa34d);
+}
+
 .service-rows {
   display: flex;
   flex-direction: column;
