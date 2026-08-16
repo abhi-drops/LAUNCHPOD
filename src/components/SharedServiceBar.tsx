@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Settings, SharedService } from "../types";
 import { saveSettings } from "../lib/settingsStore";
+import CommandField from "./CommandField";
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -109,25 +110,33 @@ function SharedServiceBar({ settings, onSettingsChange }: Props) {
             value={adding.name}
             onChange={(e) => setAdding({ ...adding, name: e.currentTarget.value })}
           />
-          <input
-            placeholder="Check command"
+          <CommandField
+            label="Check command"
             value={adding.checkCommand}
-            onChange={(e) => setAdding({ ...adding, checkCommand: e.currentTarget.value })}
+            onChange={(checkCommand) => setAdding({ ...adding, checkCommand })}
+            placeholder="Check command"
+            stepPlaceholder="e.g. pgrep -x nginx"
           />
-          <input
-            placeholder="Start command"
+          <CommandField
+            label="Start command"
             value={adding.startCommand}
-            onChange={(e) => setAdding({ ...adding, startCommand: e.currentTarget.value })}
+            onChange={(startCommand) => setAdding({ ...adding, startCommand })}
+            placeholder="Start command"
+            stepPlaceholder="e.g. brew services start nginx"
           />
-          <input
-            placeholder="Stop command"
+          <CommandField
+            label="Stop command"
             value={adding.stopCommand}
-            onChange={(e) => setAdding({ ...adding, stopCommand: e.currentTarget.value })}
+            onChange={(stopCommand) => setAdding({ ...adding, stopCommand })}
+            placeholder="Stop command"
+            stepPlaceholder="e.g. brew services stop nginx"
           />
-          <input
-            placeholder="Restart command"
+          <CommandField
+            label="Restart command"
             value={adding.restartCommand}
-            onChange={(e) => setAdding({ ...adding, restartCommand: e.currentTarget.value })}
+            onChange={(restartCommand) => setAdding({ ...adding, restartCommand })}
+            placeholder="Restart command"
+            stepPlaceholder="e.g. brew services restart nginx"
           />
           <button type="button" onClick={saveNewService} disabled={!adding.name}>
             Add

@@ -405,6 +405,152 @@ button {
   font-family: var(--font-mono);
 }
 
+/* ---------- CommandField trigger (used in ServiceRowEditor + SharedServiceBar) ---------- */
+
+.command-field-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  font-weight: 400;
+  text-align: left;
+  background-color: var(--field);
+}
+
+.command-field-trigger .command-field-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.command-field-trigger .command-field-text.placeholder {
+  color: var(--ink-muted);
+}
+
+.command-step-badge {
+  flex: 0 0 auto;
+  background: var(--launch);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.3em 0.5em;
+  border-radius: 999px;
+}
+
+/* ---------- Command editor modal ---------- */
+
+.command-modal {
+  width: min(600px, 92vw);
+  max-height: 85vh;
+}
+
+.command-modal-body {
+  padding: 1.5rem 2rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.command-modal-hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.command-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.command-step {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.command-step input {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.command-step-index {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--field);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.command-step-actions {
+  display: flex;
+  gap: 0.3em;
+}
+
+.command-step-actions button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.add-step-btn {
+  align-self: flex-start;
+  border-style: dashed;
+  background: transparent;
+}
+
+.command-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.command-preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.command-preset-chip {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 0.4em 0.8em;
+  background: var(--field);
+}
+
+.command-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.command-preview pre {
+  margin: 0;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 0.85em 1em;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+
 .launch-row-name {
   font-weight: 500;
 }
@@ -629,8 +775,13 @@ button {
 }
 
 .shared-service-add-form input {
-  font-family: var(--font-mono);
   font-size: 0.85rem;
+  width: 8em;
+}
+
+.shared-service-add-form .command-field-trigger {
+  font-size: 0.85rem;
+  width: 9.5em;
 }
 
 /* ---------- Launch icon animation ----------

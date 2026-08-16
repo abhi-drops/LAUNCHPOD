@@ -1,5 +1,8 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import type { ServiceRow } from "../types";
+import CommandField from "./CommandField";
+
+const COMMAND_PRESETS = ["git pull", "npm install", "npm run dev", "npm run build", "npm test"];
 
 type Props = {
   row: ServiceRow;
@@ -30,11 +33,13 @@ function ServiceRowEditor({ row, onChange, onDelete }: Props) {
       <button type="button" onClick={pickPath}>
         {row.path || "Choose folder…"}
       </button>
-      <input
+      <CommandField
         className="service-row-command"
         value={row.command}
-        placeholder="Command (optional, e.g. npm run dev)"
-        onChange={(e) => onChange({ ...row, command: e.currentTarget.value })}
+        onChange={(command) => onChange({ ...row, command })}
+        label="Command"
+        placeholder="No command — click to add"
+        presets={COMMAND_PRESETS}
       />
       <button
         type="button"
