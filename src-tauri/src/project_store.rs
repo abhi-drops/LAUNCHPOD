@@ -156,4 +156,52 @@ mod checkpoint3_manual_verify {
 
         std::fs::remove_dir_all(&dir).ok();
     }
+
+    // Guards the frontend/backend wire contract: this is exactly the JSON
+    // shape src/components/ProjectEditorModal.tsx's emptyProject()/emptyRow()
+    // produce (camelCase fields, openWith as a lowercase string), sent as-is
+    // through Tauri's invoke("save_project", { project }) IPC bridge. If
+    // types.ts and this file's structs ever drift, this test catches it
+    // without needing a live click-through of the GUI.
+    #[test]
+    fn deserializes_the_exact_json_shape_the_frontend_sends() {
+        let raw = r##"{
+            "id": "b7e2c1a0-1111-4a2b-9c3d-000000000001",
+            "name": "My Project",
+            "color": "#3FA34D",
+            "icon": { "set": "lucide", "name": "Rocket" },
+            "services": [
+                {
+                    "id": "b7e2c1a0-1111-4a2b-9c3d-000000000002",
+                    "name": "api",
+                    "path": "/Users/abhinand/repos/api",
+                    "command": "npm run dev",
+                    "openWith": "terminal",
+                    "enabled": true
+                },
+                {
+                    "id": "b7e2c1a0-1111-4a2b-9c3d-000000000003",
+                    "name": "web",
+                    "path": "/Users/abhinand/repos/web",
+                    "command": "",
+                    "openWith": "vscode",
+                    "enabled": false
+                }
+            ],
+            "createdAt": "2026-08-16T02:00:00.000Z",
+            "updatedAt": "2026-08-16T02:00:00.000Z"
+        }"##;
+
+        let project: Project = serde_json::from_str(raw).expect("frontend JSON shape rejected");
+        assert_eq!(project.services.len(), 2);
+        assert!(matches!(project.services[0].open_with, OpenWith::Terminal));
+        assert!(matches!(project.services[1].open_with, OpenWith::Vscode));
+
+        // And the reverse direction: what Rust returns from list_projects
+        // must re-serialize back to the same camelCase shape the frontend
+        // expects to parse.
+        let serialized = serde_json::to_string(&project).unwrap();
+        assert!(serialized.contains("\"openWith\":\"terminal\""));
+        assert!(serialized.contains("\"createdAt\""));
+    }
 }
