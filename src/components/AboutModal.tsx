@@ -45,12 +45,6 @@ function AboutModal({ onClose }: Props) {
             </button>
           </div>
         </div>
-
-        <footer className="modal-actions">
-          <button type="button" className="btn-primary" onClick={onClose}>
-            Close
-          </button>
-        </footer>
       </div>
     </div>
   );
