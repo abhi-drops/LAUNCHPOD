@@ -3,7 +3,7 @@ import "./App.css";
 import type { Project, Settings, Theme } from "./types";
 import { listProjects } from "./lib/projectStore";
 import { loadSettings, saveSettings } from "./lib/settingsStore";
-import { clearNodeProcesses } from "./lib/processes";
+import { clearIterm2, clearNodeProcesses, clearVscode, flushRedisCache } from "./lib/processes";
 import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
@@ -18,12 +18,44 @@ const EMPTY_SETTINGS: Settings = { theme: "system", sharedServices: [] };
 const THEME_CYCLE: Theme[] = ["light", "dark", "system"];
 const THEME_ICON: Record<Theme, string> = { light: "☀", dark: "☾", system: "◐" };
 
+type QuickActionButtonProps<T> = {
+  label: string;
+  busyLabel: string;
+  onRun: () => Promise<T>;
+  formatMessage: (result: T) => string;
+};
+
+function QuickActionButton<T>({ label, busyLabel, onRun, formatMessage }: QuickActionButtonProps<T>) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function handleClick() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const result = await onRun();
+      setMessage(formatMessage(result));
+    } catch (e) {
+      setMessage(`Failed — ${e}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="quick-action">
+      <button type="button" onClick={handleClick} disabled={busy}>
+        {busy ? busyLabel : label}
+      </button>
+      {message && <span className="status-rail-message">{message}</span>}
+    </div>
+  );
+}
+
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
-  const [clearing, setClearing] = useState(false);
-  const [clearMessage, setClearMessage] = useState("");
 
   useEffect(() => {
     listProjects().then(setProjects);
@@ -54,18 +86,6 @@ function App() {
 
   function remove(id: string) {
     setProjects((prev) => prev.filter((p) => p.id !== id));
-  }
-
-  async function handleClearNodeProcesses() {
-    setClearing(true);
-    setClearMessage("");
-    try {
-      const paths = [...new Set(projects.flatMap((p) => p.services.map((s) => s.path)))];
-      const killed = await clearNodeProcesses(paths);
-      setClearMessage(`Killed ${killed} process${killed === 1 ? "" : "es"}.`);
-    } finally {
-      setClearing(false);
-    }
   }
 
   return (
@@ -112,10 +132,33 @@ function App() {
 
       <footer className="status-rail">
         <div className="status-rail-row">
-          <button type="button" onClick={handleClearNodeProcesses} disabled={clearing}>
-            {clearing ? "Clearing…" : "Clear Node Processes"}
-          </button>
-          {clearMessage && <span className="status-rail-message">{clearMessage}</span>}
+          <QuickActionButton
+            label="Clear Node Processes"
+            busyLabel="Clearing…"
+            onRun={() => {
+              const paths = [...new Set(projects.flatMap((p) => p.services.map((s) => s.path)))];
+              return clearNodeProcesses(paths);
+            }}
+            formatMessage={(killed) => `Killed ${killed} process${killed === 1 ? "" : "es"}.`}
+          />
+          <QuickActionButton
+            label="Clear iTerm2"
+            busyLabel="Clearing…"
+            onRun={clearIterm2}
+            formatMessage={(count) => `Cleared ${count} iTerm2 window${count === 1 ? "" : "s"}.`}
+          />
+          <QuickActionButton
+            label="Clear VS Code"
+            busyLabel="Clearing…"
+            onRun={clearVscode}
+            formatMessage={(count) => `Cleared ${count} VS Code window${count === 1 ? "" : "s"}.`}
+          />
+          <QuickActionButton
+            label="Flush Redis Cache"
+            busyLabel="Flushing…"
+            onRun={flushRedisCache}
+            formatMessage={() => "Redis cache flushed."}
+          />
           <SharedServiceBar settings={settings} onSettingsChange={setSettings} />
         </div>
       </footer>
