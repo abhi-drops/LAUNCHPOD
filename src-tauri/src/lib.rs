@@ -1,6 +1,7 @@
 mod launcher;
 mod project_store;
 mod settings_store;
+mod shared_services;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -15,6 +16,8 @@ pub fn run() {
             project_store::delete_project,
             settings_store::load_settings,
             settings_store::save_settings,
+            shared_services::check_service_status,
+            shared_services::run_service_action,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

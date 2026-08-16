@@ -17,6 +17,7 @@
 .dashboard {
   margin: 0;
   padding: 2rem;
+  padding-bottom: 4rem;
 }
 
 .dashboard-header {
@@ -236,6 +237,70 @@ button {
   font-family: monospace;
   font-size: 0.85em;
   white-space: pre-wrap;
+}
+
+.status-rail {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75em 1.5em;
+  border-top: 1px solid var(--hairline, #dedacd);
+  background: var(--panel, #fff);
+}
+
+.shared-service-bar {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.shared-service-pill {
+  position: relative;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.4em;
+}
+
+.status-dot.online {
+  background: var(--launch, #3fa34d);
+}
+
+.status-dot.offline {
+  background: var(--stop, #d64545);
+}
+
+.shared-service-dropdown {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 0.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  background: var(--panel, #fff);
+  border: 1px solid var(--hairline, #dedacd);
+  border-radius: 8px;
+  padding: 0.4em;
+  min-width: 8em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.shared-service-pill-new {
+  border-style: dashed;
+}
+
+.shared-service-add-form {
+  display: flex;
+  gap: 0.4em;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 @media (prefers-color-scheme: dark) {

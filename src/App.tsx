@@ -1,22 +1,28 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import type { Project } from "./types";
+import type { Project, Settings } from "./types";
 import { listProjects } from "./lib/projectStore";
+import { loadSettings } from "./lib/settingsStore";
 import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
+import SharedServiceBar from "./components/SharedServiceBar";
 
 type ModalState =
   | { kind: "none" }
   | { kind: "launch"; project: Project }
   | { kind: "edit"; project: Project | null };
 
+const EMPTY_SETTINGS: Settings = { theme: "system", sharedServices: [] };
+
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
 
   useEffect(() => {
     listProjects().then(setProjects);
+    loadSettings().then(setSettings);
   }, []);
 
   function upsert(project: Project) {
@@ -60,6 +66,10 @@ function App() {
           onDeleted={remove}
         />
       )}
+
+      <footer className="status-rail">
+        <SharedServiceBar settings={settings} onSettingsChange={setSettings} />
+      </footer>
     </main>
   );
 }
