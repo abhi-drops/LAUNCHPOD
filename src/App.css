@@ -249,6 +249,19 @@ button {
   background: var(--panel, #fff);
 }
 
+.status-rail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1em;
+  flex-wrap: wrap;
+}
+
+.status-rail-message {
+  align-self: center;
+  color: var(--ink-muted, #8a8577);
+  font-size: 0.9em;
+}
+
 .shared-service-bar {
   display: flex;
   gap: 0.5em;

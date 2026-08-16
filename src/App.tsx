@@ -3,6 +3,7 @@ import "./App.css";
 import type { Project, Settings } from "./types";
 import { listProjects } from "./lib/projectStore";
 import { loadSettings } from "./lib/settingsStore";
+import { clearNodeProcesses } from "./lib/processes";
 import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
@@ -19,6 +20,8 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
+  const [clearing, setClearing] = useState(false);
+  const [clearMessage, setClearMessage] = useState("");
 
   useEffect(() => {
     listProjects().then(setProjects);
@@ -34,6 +37,18 @@ function App() {
 
   function remove(id: string) {
     setProjects((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  async function handleClearNodeProcesses() {
+    setClearing(true);
+    setClearMessage("");
+    try {
+      const paths = [...new Set(projects.flatMap((p) => p.services.map((s) => s.path)))];
+      const killed = await clearNodeProcesses(paths);
+      setClearMessage(`Killed ${killed} process${killed === 1 ? "" : "es"}.`);
+    } finally {
+      setClearing(false);
+    }
   }
 
   return (
@@ -68,7 +83,13 @@ function App() {
       )}
 
       <footer className="status-rail">
-        <SharedServiceBar settings={settings} onSettingsChange={setSettings} />
+        <div className="status-rail-row">
+          <button type="button" onClick={handleClearNodeProcesses} disabled={clearing}>
+            {clearing ? "Clearing…" : "Clear Node Processes"}
+          </button>
+          {clearMessage && <span className="status-rail-message">{clearMessage}</span>}
+          <SharedServiceBar settings={settings} onSettingsChange={setSettings} />
+        </div>
       </footer>
     </main>
   );

@@ -1,4 +1,5 @@
 mod launcher;
+mod process_cleanup;
 mod project_store;
 mod settings_store;
 mod shared_services;
@@ -18,6 +19,7 @@ pub fn run() {
             settings_store::save_settings,
             shared_services::check_service_status,
             shared_services::run_service_action,
+            process_cleanup::clear_node_processes,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
