@@ -1,11 +1,11 @@
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family: var(--font-ui);
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
+  color: var(--ink);
+  background-color: var(--canvas);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -25,32 +25,41 @@
   margin-bottom: 2rem;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+.dashboard-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
 }
 
-a:hover {
-  color: #535bf2;
+.wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 700;
+  font-size: 2rem;
+  margin: 0;
 }
 
-h1 {
-  text-align: center;
+.dashboard-tagline {
+  color: var(--ink-muted);
+  margin-top: 0.25em;
+}
+
+.theme-toggle {
+  background: transparent;
+  border-color: var(--hairline);
 }
 
 input,
 button {
   border-radius: 8px;
-  border: 1px solid transparent;
+  border: 1px solid var(--hairline);
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
+  color: var(--ink);
+  background-color: var(--panel);
   transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
 }
 
 button {
@@ -58,20 +67,15 @@ button {
 }
 
 button:hover {
-  border-color: #396cd8;
+  border-color: var(--launch);
 }
 button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+  border-color: var(--launch);
 }
 
 input,
 button {
   outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
 }
 
 .modal-backdrop {
@@ -84,7 +88,7 @@ button {
 }
 
 .modal {
-  background: var(--panel, #fff);
+  background: var(--panel);
   color: inherit;
   padding: 1.5em;
   border-radius: 12px;
@@ -94,6 +98,11 @@ button {
   flex-direction: column;
   gap: 0.75em;
   text-align: left;
+}
+
+.modal h2 {
+  font-family: var(--font-wordmark);
+  margin: 0;
 }
 
 .project-header-fields {
@@ -118,11 +127,12 @@ button {
 }
 
 .swatch.selected {
-  border-color: var(--ink, #232323);
+  border-color: var(--ink);
 }
 
 .color-hex-input {
   width: 6.5em;
+  font-family: var(--font-mono);
 }
 
 .icon-picker {
@@ -147,7 +157,7 @@ button {
 }
 
 .icon-picker-item.selected {
-  border-color: var(--launch, #3fa34d);
+  border-color: var(--launch);
 }
 
 .service-rows {
@@ -173,6 +183,10 @@ button {
   white-space: nowrap;
 }
 
+.service-row-command {
+  font-family: var(--font-mono);
+}
+
 .modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -182,8 +196,8 @@ button {
 .ghost-danger {
   margin-right: auto;
   background: transparent;
-  border-color: var(--stop, #d64545);
-  color: var(--stop, #d64545);
+  border-color: var(--stop);
+  color: var(--stop);
 }
 
 .project-grid {
@@ -202,16 +216,18 @@ button {
   border-width: 2px;
   border-style: solid;
   border-radius: 12px;
+  background: var(--panel);
 }
 
 .project-card-new {
   border-style: dashed;
-  border-color: var(--hairline, #dedacd);
+  border-color: var(--hairline);
   background: transparent;
 }
 
 .project-card-name {
-  font-weight: 600;
+  font-family: var(--font-wordmark);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -223,18 +239,18 @@ button {
 }
 
 .launch-row-path {
-  color: var(--ink-muted, #8a8577);
-  font-family: monospace;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .status-log {
-  background: var(--canvas, #f7f3ea);
+  background: var(--canvas);
   padding: 0.75em;
   border-radius: 8px;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   white-space: pre-wrap;
 }
@@ -245,8 +261,8 @@ button {
   right: 0;
   bottom: 0;
   padding: 0.75em 1.5em;
-  border-top: 1px solid var(--hairline, #dedacd);
-  background: var(--panel, #fff);
+  border-top: 1px solid var(--hairline);
+  background: var(--panel);
 }
 
 .status-rail-row {
@@ -258,7 +274,7 @@ button {
 
 .status-rail-message {
   align-self: center;
-  color: var(--ink-muted, #8a8577);
+  color: var(--ink-muted);
   font-size: 0.9em;
 }
 
@@ -282,11 +298,11 @@ button {
 }
 
 .status-dot.online {
-  background: var(--launch, #3fa34d);
+  background: var(--launch);
 }
 
 .status-dot.offline {
-  background: var(--stop, #d64545);
+  background: var(--stop);
 }
 
 .shared-service-dropdown {
@@ -297,8 +313,8 @@ button {
   display: flex;
   flex-direction: column;
   gap: 0.25em;
-  background: var(--panel, #fff);
-  border: 1px solid var(--hairline, #dedacd);
+  background: var(--panel);
+  border: 1px solid var(--hairline);
   border-radius: 8px;
   padding: 0.4em;
   min-width: 8em;
@@ -316,22 +332,23 @@ button {
   align-items: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
+.shared-service-add-form input {
+  font-family: var(--font-mono);
+}
 
-  a:hover {
-    color: #24c8db;
+/* Icon plays its hover animation for the duration of an in-flight launch,
+   independent of real mouse hover — the one moving, colorful signal of
+   launch progress against an otherwise calm ink-on-paper interface. */
+@keyframes launch-icon-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
   }
+  50% {
+    transform: scale(1.08) rotate(-4deg);
+  }
+}
 
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-  }
-  button:active {
-    background-color: #0f0f0f69;
-  }
+.launch-icon-active {
+  animation: launch-icon-pulse 800ms ease-in-out infinite;
 }

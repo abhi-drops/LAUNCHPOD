@@ -1,0 +1,40 @@
+:root {
+  --canvas: #f7f3ea;
+  --panel: #ffffff;
+  --ink: #232323;
+  --ink-muted: #8a8577;
+  --launch: #3fa34d;
+  --stop: #d64545;
+  --hairline: #dedacd;
+
+  --font-wordmark: "Kalam", cursive;
+  --font-ui: "Inter", Avenir, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #1c1b18;
+    --panel: #262420;
+    --ink: #ede9dd;
+    --ink-muted: #8d8878;
+    --hairline: #38352e;
+  }
+}
+
+/* Explicit user choice always wins over the OS preference. */
+:root[data-theme="light"] {
+  --canvas: #f7f3ea;
+  --panel: #ffffff;
+  --ink: #232323;
+  --ink-muted: #8a8577;
+  --hairline: #dedacd;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #1c1b18;
+  --panel: #262420;
+  --ink: #ede9dd;
+  --ink-muted: #8d8878;
+  --hairline: #38352e;
+}

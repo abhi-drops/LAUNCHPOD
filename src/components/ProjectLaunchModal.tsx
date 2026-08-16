@@ -107,7 +107,11 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
     <div className="modal-backdrop">
       <div className="modal" style={{ borderTop: `4px solid ${project.color}` }}>
         <div className="project-header-fields">
-          {Icon && <Icon size={32} primaryColor={project.color} />}
+          {Icon && (
+            <span className={launching ? "launch-icon-active" : undefined}>
+              <Icon size={32} primaryColor={project.color} />
+            </span>
+          )}
           <h2>{project.name}</h2>
           <button type="button" onClick={onEdit} aria-label="Edit project" title="Edit project">
             ⚙

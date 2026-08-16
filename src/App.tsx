@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import type { Project, Settings } from "./types";
+import type { Project, Settings, Theme } from "./types";
 import { listProjects } from "./lib/projectStore";
-import { loadSettings } from "./lib/settingsStore";
+import { loadSettings, saveSettings } from "./lib/settingsStore";
 import { clearNodeProcesses } from "./lib/processes";
 import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
@@ -15,6 +15,8 @@ type ModalState =
   | { kind: "edit"; project: Project | null };
 
 const EMPTY_SETTINGS: Settings = { theme: "system", sharedServices: [] };
+const THEME_CYCLE: Theme[] = ["light", "dark", "system"];
+const THEME_ICON: Record<Theme, string> = { light: "☀", dark: "☾", system: "◐" };
 
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -27,6 +29,21 @@ function App() {
     listProjects().then(setProjects);
     loadSettings().then(setSettings);
   }, []);
+
+  useEffect(() => {
+    if (settings.theme === "system") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", settings.theme);
+    }
+  }, [settings.theme]);
+
+  function cycleTheme() {
+    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(settings.theme) + 1) % THEME_CYCLE.length];
+    const updated: Settings = { ...settings, theme: next };
+    setSettings(updated);
+    saveSettings(updated);
+  }
 
   function upsert(project: Project) {
     setProjects((prev) => {
@@ -54,8 +71,19 @@ function App() {
   return (
     <main className="dashboard">
       <header className="dashboard-header">
-        <h1>LAUNCHPOD</h1>
-        <p>Focus on development, not switching.</p>
+        <div className="dashboard-header-top">
+          <h1 className="wordmark">LAUNCHPOD</h1>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={cycleTheme}
+            title={`Theme: ${settings.theme}`}
+            aria-label={`Theme: ${settings.theme}`}
+          >
+            {THEME_ICON[settings.theme]}
+          </button>
+        </div>
+        <p className="dashboard-tagline">Focus on development, not switching.</p>
       </header>
 
       <ProjectGrid
