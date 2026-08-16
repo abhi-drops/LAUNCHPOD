@@ -9,6 +9,7 @@ import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
 import SharedServiceBar from "./components/SharedServiceBar";
+import AboutModal from "./components/AboutModal";
 
 type ModalState =
   | { kind: "none" }
@@ -52,6 +53,7 @@ function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   useEffect(() => {
     listProjects().then(setProjects);
@@ -105,15 +107,28 @@ function App() {
           } as CSSProperties
         }
       />
-      <button
-        type="button"
-        className="theme-toggle"
-        onClick={cycleTheme}
-        title={`Theme: ${settings.theme}`}
-        aria-label={`Theme: ${settings.theme}`}
-      >
-        {THEME_ICON[settings.theme]}
-      </button>
+      <div className="top-right-controls">
+        <button
+          type="button"
+          className="corner-btn"
+          onClick={() => setAboutOpen(true)}
+          title="About LAUNCHPOD"
+          aria-label="About LAUNCHPOD"
+        >
+          ⓘ
+        </button>
+        <button
+          type="button"
+          className="corner-btn"
+          onClick={cycleTheme}
+          title={`Theme: ${settings.theme}`}
+          aria-label={`Theme: ${settings.theme}`}
+        >
+          {THEME_ICON[settings.theme]}
+        </button>
+      </div>
+
+      {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
 
       <header className="dashboard-header">
         <h1 className="wordmark">LAUNCHPOD</h1>
