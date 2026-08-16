@@ -50,6 +50,7 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
   const [rows, setRows] = useState<ServiceRow[]>(project.services);
   const [launching, setLaunching] = useState(false);
   const [status, setStatus] = useState<string[]>([]);
+  const [ignoreCommands, setIgnoreCommands] = useState(false);
 
   function updateRow(updated: ServiceRow) {
     setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
@@ -57,6 +58,7 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
 
   function resetToDefaults() {
     setRows(project.services);
+    setIgnoreCommands(false);
     setStatus([]);
   }
 
@@ -78,7 +80,7 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
             services: terminalRows.map((r) => ({
               name: r.name,
               path: r.path,
-              command: r.command,
+              command: ignoreCommands ? "" : r.command,
             })),
           });
           lines.push(`OK: opened ${terminalRows.length} iTerm tab(s)`);
@@ -163,6 +165,14 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
         </div>
 
         <footer className="modal-actions">
+          <label className="ignore-commands-toggle">
+            <input
+              type="checkbox"
+              checked={ignoreCommands}
+              onChange={(e) => setIgnoreCommands(e.currentTarget.checked)}
+            />
+            Ignore commands on launch
+          </label>
           <button type="button" onClick={onClose}>
             Close
           </button>

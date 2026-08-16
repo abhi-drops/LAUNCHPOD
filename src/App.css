@@ -147,6 +147,20 @@ button {
   color: var(--stop);
 }
 
+.ignore-commands-toggle {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ignore-commands-toggle input {
+  width: auto;
+}
+
 .ghost-danger:hover:not(:disabled) {
   background: var(--stop);
   color: #ffffff;
