@@ -10,6 +10,7 @@ import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
 import SharedServiceBar from "./components/SharedServiceBar";
 import AboutModal from "./components/AboutModal";
+import rocketLogo from "./assets/rocket.png";
 
 type ModalState =
   | { kind: "none" }
@@ -131,7 +132,10 @@ function App() {
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
 
       <header className="dashboard-header">
-        <h1 className="wordmark">LAUNCHPOD</h1>
+        <div className="dashboard-brand">
+          <img src={rocketLogo} alt="" className="dashboard-brand-logo" />
+          <h1 className="wordmark">LAUNCHPOD</h1>
+        </div>
         <p className="dashboard-tagline">Focus on development, not switching.</p>
       </header>
 
