@@ -4,12 +4,14 @@ import "./App.css";
 import type { Project, Settings, Theme } from "./types";
 import { listProjects } from "./lib/projectStore";
 import { loadSettings, saveSettings } from "./lib/settingsStore";
-import { clearIterm2, clearNodeProcesses, clearVscode, flushRedisCache } from "./lib/processes";
+import { clearNodeProcesses, clearTerminal, clearVscode, flushRedisCache } from "./lib/processes";
+import { usePlatform } from "./lib/platform";
 import ProjectGrid from "./components/ProjectGrid";
 import ProjectLaunchModal from "./components/ProjectLaunchModal";
 import ProjectEditorModal from "./components/ProjectEditorModal";
 import SharedServiceBar from "./components/SharedServiceBar";
 import AboutModal from "./components/AboutModal";
+import TerminalSettingsModal from "./components/TerminalSettingsModal";
 import rocketLogo from "./assets/rocket.png";
 
 type ModalState =
@@ -17,7 +19,7 @@ type ModalState =
   | { kind: "launch"; project: Project }
   | { kind: "edit"; project: Project | null };
 
-const EMPTY_SETTINGS: Settings = { theme: "system", sharedServices: [] };
+const EMPTY_SETTINGS: Settings = { theme: "system", sharedServices: [], terminal: "" };
 const THEME_CYCLE: Theme[] = ["light", "dark", "system"];
 const THEME_ICON: Record<Theme, string> = { light: "☀", dark: "☾", system: "◐" };
 
@@ -55,6 +57,8 @@ function App() {
   const [settings, setSettings] = useState<Settings>(EMPTY_SETTINGS);
   const [modal, setModal] = useState<ModalState>({ kind: "none" });
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const platform = usePlatform();
 
   useEffect(() => {
     listProjects().then(setProjects);
@@ -109,6 +113,17 @@ function App() {
         }
       />
       <div className="top-right-controls">
+        {platform?.os === "linux" && (
+          <button
+            type="button"
+            className="corner-btn"
+            onClick={() => setTerminalOpen(true)}
+            title="Terminal settings"
+            aria-label="Terminal settings"
+          >
+            &gt;_
+          </button>
+        )}
         <button
           type="button"
           className="corner-btn"
@@ -130,6 +145,19 @@ function App() {
       </div>
 
       {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
+
+      {terminalOpen && platform && (
+        <TerminalSettingsModal
+          platform={platform}
+          value={settings.terminal}
+          onSave={(terminal) => {
+            const updated: Settings = { ...settings, terminal };
+            setSettings(updated);
+            saveSettings(updated);
+          }}
+          onClose={() => setTerminalOpen(false)}
+        />
+      )}
 
       <header className="dashboard-header">
         <div className="dashboard-brand">
@@ -175,10 +203,10 @@ function App() {
             formatMessage={(killed) => `Killed ${killed} process${killed === 1 ? "" : "es"}.`}
           />
           <QuickActionButton
-            label="Clear iTerm2"
+            label="Clear Terminal"
             busyLabel="Clearing…"
-            onRun={clearIterm2}
-            formatMessage={(count) => `Cleared ${count} iTerm2 window${count === 1 ? "" : "s"}.`}
+            onRun={clearTerminal}
+            formatMessage={(count) => `Cleared ${count} terminal window${count === 1 ? "" : "s"}.`}
           />
           <QuickActionButton
             label="Clear VS Code"

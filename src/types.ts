@@ -38,4 +38,6 @@ export type SharedService = {
 export type Settings = {
   theme: Theme;
   sharedServices: SharedService[];
+  // Linux only: "" = auto-detect, else a terminal name or command prefix.
+  terminal: string;
 };

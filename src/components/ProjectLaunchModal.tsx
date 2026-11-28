@@ -76,16 +76,16 @@ function ProjectLaunchModal({ project, onClose, onUpdated, onEdit }: Props) {
 
       if (terminalRows.length > 0) {
         try {
-          await invoke("open_in_iterm", {
+          await invoke("open_in_terminal", {
             services: terminalRows.map((r) => ({
               name: r.name,
               path: r.path,
               command: ignoreCommands ? "" : r.command,
             })),
           });
-          lines.push(`OK: opened ${terminalRows.length} iTerm tab(s)`);
+          lines.push(`OK: opened ${terminalRows.length} terminal session(s)`);
         } catch (e) {
-          lines.push(`FAIL: iTerm — ${e}`);
+          lines.push(`FAIL: terminal — ${e}`);
         }
       }
 

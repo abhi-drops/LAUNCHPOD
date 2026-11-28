@@ -26,6 +26,12 @@ pub struct SharedService {
 pub struct Settings {
     pub theme: Theme,
     pub shared_services: Vec<SharedService>,
+    /// Linux only: which terminal to open service rows in. Empty means
+    /// auto-detect; otherwise a known terminal name (e.g. "kitty") or a
+    /// custom command prefix (e.g. "foot -e"). `default` keeps settings
+    /// files written before this field existed loading fine.
+    #[serde(default)]
+    pub terminal: String,
 }
 
 fn settings_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -38,35 +44,66 @@ fn settings_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 /// Friendly starting points, not load-bearing — the user can edit or delete
 /// any of these freely from the shared-services bar.
 fn seed_settings() -> Settings {
+    // How to tell each service's process apart, and how to drive it, differs
+    // per OS: Homebrew on macOS, systemd (via pkexec, since there's no tty to
+    // type a sudo password into) on Linux, and on Windows just a PowerShell
+    // process check — start/stop depend on how the user installed the
+    // service, so those are left blank for them to fill in.
+    let service = |id: &str, process: &str, linux_unit: &str| {
+        let (check, start, stop, restart) = if cfg!(target_os = "macos") {
+            (
+                format!("pgrep -x {process}"),
+                format!("brew services start {id}"),
+                format!("brew services stop {id}"),
+                format!("brew services restart {id}"),
+            )
+        } else if cfg!(target_os = "windows") {
+            (
+                format!("Get-Process -Name {process} -ErrorAction Stop"),
+                String::new(),
+                String::new(),
+                String::new(),
+            )
+        } else {
+            (
+                format!("pgrep -x {process}"),
+                format!("pkexec systemctl start {linux_unit}"),
+                format!("pkexec systemctl stop {linux_unit}"),
+                format!("pkexec systemctl restart {linux_unit}"),
+            )
+        };
+        SharedService {
+            id: id.into(),
+            name: id.into(),
+            check_command: check,
+            start_command: start,
+            stop_command: stop,
+            restart_command: restart,
+        }
+    };
+
+    let mut vpn = service("vpn", "openvpn", "openvpn");
+    vpn.start_command.clear();
+    vpn.stop_command.clear();
+    vpn.restart_command.clear();
+
     Settings {
         theme: Theme::System,
         shared_services: vec![
-            SharedService {
-                id: "nginx".into(),
-                name: "nginx".into(),
-                check_command: "pgrep -x nginx".into(),
-                start_command: "brew services start nginx".into(),
-                stop_command: "brew services stop nginx".into(),
-                restart_command: "brew services restart nginx".into(),
-            },
-            SharedService {
-                id: "vpn".into(),
-                name: "vpn".into(),
-                check_command: "pgrep -x openvpn".into(),
-                start_command: "".into(),
-                stop_command: "".into(),
-                restart_command: "".into(),
-            },
-            SharedService {
-                id: "redis".into(),
-                name: "redis".into(),
-                check_command: "pgrep -x redis-server".into(),
-                start_command: "brew services start redis".into(),
-                stop_command: "brew services stop redis".into(),
-                restart_command: "brew services restart redis".into(),
-            },
+            service("nginx", "nginx", "nginx"),
+            vpn,
+            service("redis", "redis-server", "redis-server"),
         ],
+        terminal: String::new(),
     }
+}
+
+/// The user's terminal override from settings, or `None` for auto-detect.
+/// A settings file that can't be read just means "auto-detect".
+pub fn terminal_override(app: &tauri::AppHandle) -> Option<String> {
+    let settings = load_settings_from(&settings_path(app).ok()?).ok()?;
+    let terminal = settings.terminal.trim();
+    (!terminal.is_empty()).then(|| terminal.to_string())
 }
 
 fn save_settings_to(path: &Path, settings: &Settings) -> Result<(), String> {
