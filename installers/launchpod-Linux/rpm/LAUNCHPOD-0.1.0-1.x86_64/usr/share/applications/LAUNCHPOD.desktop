@@ -1,0 +1,9 @@
+[Desktop Entry]
+Categories=
+Comment=A general, user-configurable project launcher
+Exec=launchpod
+StartupWMClass=launchpod
+Icon=launchpod
+Name=LAUNCHPOD
+Terminal=false
+Type=Application

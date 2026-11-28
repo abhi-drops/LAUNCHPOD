@@ -1,0 +1,9 @@
+Package: launchpod
+Version: 0.1.0
+Architecture: amd64
+Installed-Size: 15785
+Maintainer: you
+Priority: optional
+Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+Description: A general, user-configurable project launcher
+ (none)
