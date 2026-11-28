@@ -4,8 +4,8 @@ export function clearNodeProcesses(projectPaths: string[]): Promise<number> {
   return invoke("clear_node_processes", { projectPaths });
 }
 
-export function clearIterm2(): Promise<number> {
-  return invoke("clear_iterm2");
+export function clearTerminal(): Promise<number> {
+  return invoke("clear_terminal");
 }
 
 export function clearVscode(): Promise<number> {

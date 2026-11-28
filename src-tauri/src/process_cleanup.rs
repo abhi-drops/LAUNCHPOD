@@ -1,4 +1,7 @@
+#[cfg(windows)]
+use crate::platform::hide_window;
 use std::process::Command;
+#[cfg(unix)]
 use std::time::Duration;
 
 struct CandidateProcess {
@@ -10,8 +13,10 @@ struct CandidateProcess {
 /// basename, not the whole command line) is exactly "node" or "npm" — a
 /// plain substring match on the full command line would also catch
 /// unrelated processes with e.g. "node_modules" in a path argument.
+/// `-ww` stops `ps` truncating long command lines to the terminal width.
+#[cfg(unix)]
 fn list_node_processes() -> Vec<CandidateProcess> {
-    let output = match Command::new("ps").args(["-eo", "pid,command"]).output() {
+    let output = match Command::new("ps").args(["-ww", "-eo", "pid,command"]).output() {
         Ok(o) => o,
         Err(_) => return Vec::new(),
     };
@@ -34,10 +39,41 @@ fn list_node_processes() -> Vec<CandidateProcess> {
         .collect()
 }
 
-/// Resolves a process's current working directory via `lsof`, parsing the
-/// `n`-prefixed line from `-Fn` field output. `None` if lsof can't resolve
-/// it (e.g. a permissions edge case), not an error — callers fall back to
-/// command-line matching in that case.
+/// Windows: every `node.exe`, with its command line, from the WMI process
+/// table (`npm` there is a script run *by* node, so it shows up as node).
+#[cfg(windows)]
+fn list_node_processes() -> Vec<CandidateProcess> {
+    let script = "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }";
+    let output = match crate::platform::shell_command(script).output() {
+        Ok(o) => o,
+        Err(_) => return Vec::new(),
+    };
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| {
+            let (pid, command_line) = line.split_once('\t')?;
+            Some(CandidateProcess {
+                pid: pid.trim().parse().ok()?,
+                command_line: command_line.trim().to_string(),
+            })
+        })
+        .collect()
+}
+
+/// Resolves a process's current working directory, or `None` if it can't be
+/// resolved (a permissions edge case; on Windows there's no cheap way at
+/// all). Callers fall back to command-line matching in that case.
+///
+/// Linux reads the `/proc/<pid>/cwd` symlink; macOS parses the `n`-prefixed
+/// line from `lsof -Fn` field output.
+#[cfg(target_os = "linux")]
+fn process_cwd(pid: i32) -> Option<String> {
+    std::fs::read_link(format!("/proc/{pid}/cwd"))
+        .ok()
+        .map(|p| p.to_string_lossy().to_string())
+}
+
+#[cfg(target_os = "macos")]
 fn process_cwd(pid: i32) -> Option<String> {
     let output = Command::new("lsof")
         .args(["-a", "-p", &pid.to_string(), "-d", "cwd", "-Fn"])
@@ -51,36 +87,47 @@ fn process_cwd(pid: i32) -> Option<String> {
         .find_map(|line| line.strip_prefix('n').map(|s| s.to_string()))
 }
 
-/// A process is "ours" iff its cwd is one of the known project paths (or a
-/// subdirectory of one), or — as a defensive fallback when lsof can't
-/// resolve cwd — one of those paths appears as a substring of its full
-/// command line.
-///
-/// Project paths are canonicalized before comparing: macOS resolves `/tmp`
-/// and `/var` to `/private/tmp` and `/private/var`, and `lsof` reports the
-/// resolved form, so a naive string comparison against an unresolved path
-/// (e.g. one built from `$TMPDIR`, or a symlinked project directory) would
-/// silently never match.
-fn matches_project(process: &CandidateProcess, project_paths: &[String]) -> bool {
-    let canonical_paths: Vec<String> = project_paths
-        .iter()
-        .map(|p| {
-            std::fs::canonicalize(p)
-                .map(|c| c.to_string_lossy().to_string())
-                .unwrap_or_else(|_| p.clone())
-        })
-        .collect();
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+fn process_cwd(_pid: i32) -> Option<String> {
+    None
+}
 
+/// Whether `command_line` mentions the project folder `path`. Windows paths
+/// are case-insensitive and may be written with either slash.
+fn mentions_path(command_line: &str, path: &str) -> bool {
+    if cfg!(windows) {
+        let normalize = |s: &str| s.replace('/', "\\").to_lowercase();
+        normalize(command_line).contains(&normalize(path))
+    } else {
+        command_line.contains(path)
+    }
+}
+
+/// A process is "ours" iff its cwd is one of the known project paths (or a
+/// subdirectory of one), or — as a defensive fallback when the cwd can't be
+/// resolved — one of those paths appears as a substring of its full command
+/// line. On Windows the fallback is the only check.
+///
+/// Project paths are canonicalized before comparing the cwd: macOS resolves
+/// `/tmp` and `/var` to `/private/tmp` and `/private/var`, and the cwd is
+/// reported in resolved form, so a naive string comparison against an
+/// unresolved path (e.g. one built from `$TMPDIR`, or a symlinked project
+/// directory) would silently never match.
+fn matches_project(process: &CandidateProcess, project_paths: &[String]) -> bool {
     if let Some(cwd) = process_cwd(process.pid) {
-        return canonical_paths
-            .iter()
-            .any(|p| cwd == *p || cwd.starts_with(&format!("{p}/")));
+        return project_paths.iter().any(|p| {
+            let canonical = std::fs::canonicalize(p)
+                .map(|c| c.to_string_lossy().to_string())
+                .unwrap_or_else(|_| p.clone());
+            cwd == canonical || cwd.starts_with(&format!("{canonical}/"))
+        });
     }
     project_paths
         .iter()
-        .any(|p| process.command_line.contains(p.as_str()))
+        .any(|p| mentions_path(&process.command_line, p))
 }
 
+#[cfg(unix)]
 fn is_alive(pid: i32) -> bool {
     Command::new("kill")
         .args(["-0", &pid.to_string()])
@@ -89,10 +136,34 @@ fn is_alive(pid: i32) -> bool {
         .unwrap_or(false)
 }
 
+/// SIGTERM first, SIGKILL fallback after a short wait for stragglers.
+#[cfg(unix)]
+fn terminate(pid: i32) {
+    let _ = Command::new("kill")
+        .args(["-TERM", &pid.to_string()])
+        .output();
+    std::thread::sleep(Duration::from_millis(400));
+
+    if is_alive(pid) {
+        let _ = Command::new("kill")
+            .args(["-KILL", &pid.to_string()])
+            .output();
+    }
+}
+
+/// Windows has no SIGTERM for console programs, so go straight to a forced
+/// kill of the process and everything it spawned (`/T`).
+#[cfg(windows)]
+fn terminate(pid: i32) {
+    let mut cmd = Command::new("taskkill");
+    cmd.args(["/PID", &pid.to_string(), "/T", "/F"]);
+    hide_window(&mut cmd);
+    let _ = cmd.output();
+}
+
 /// Kills node/npm processes running under one of `project_paths`, scoping
 /// "clear" to projects LAUNCHPOD actually knows about instead of a blanket
-/// `pkill node`. SIGTERM first, SIGKILL fallback after a short wait for
-/// stragglers. Returns the count of processes actually signaled.
+/// `pkill node`. Returns the count of processes actually signaled.
 #[tauri::command]
 pub fn clear_node_processes(project_paths: Vec<String>) -> Result<u32, String> {
     let mut killed = 0u32;
@@ -101,18 +172,7 @@ pub fn clear_node_processes(project_paths: Vec<String>) -> Result<u32, String> {
         if !matches_project(&process, &project_paths) {
             continue;
         }
-
-        let _ = Command::new("kill")
-            .args(["-TERM", &process.pid.to_string()])
-            .output();
-        std::thread::sleep(Duration::from_millis(400));
-
-        if is_alive(process.pid) {
-            let _ = Command::new("kill")
-                .args(["-KILL", &process.pid.to_string()])
-                .output();
-        }
-
+        terminate(process.pid);
         killed += 1;
     }
 
@@ -120,6 +180,22 @@ pub fn clear_node_processes(project_paths: Vec<String>) -> Result<u32, String> {
 }
 
 #[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn command_line_matching_respects_the_platform() {
+        assert!(mentions_path("node /srv/app/server.js", "/srv/app"));
+        assert!(!mentions_path("node /srv/other/server.js", "/srv/app"));
+        if cfg!(windows) {
+            assert!(mentions_path(r"node C:\Dev\App\server.js", "c:/dev/app"));
+        } else {
+            assert!(!mentions_path("node /srv/App/server.js", "/srv/app"));
+        }
+    }
+}
+
+#[cfg(all(test, unix))]
 mod checkpoint9_manual_verify {
     use super::*;
     use std::process::{Child, Stdio};
@@ -150,27 +226,17 @@ mod checkpoint9_manual_verify {
     }
 
     // Verifies the discovery/matching logic in isolation: spawns two REAL
-    // `node` processes under two different temp-dir cwds (real `ps`/`lsof`
-    // calls, no mocking), and asserts clear_node_processes selects exactly
-    // the one matching the configured project path.
+    // `node` processes under two different temp-dir cwds (real `ps` and
+    // lsof or /proc calls, no mocking), and asserts clear_node_processes
+    // selects exactly the one matching the configured project path.
     //
-    // NOTE on what this does NOT verify here: whether the SIGTERM/SIGKILL
-    // this function issues actually reaches and terminates the target.
-    // Direct experimentation in this coding sandbox found that a raw
-    // parent->child `Child::kill()` (see KillOnDrop above) terminates
-    // instantly, but a *spawned* `kill <pid>` subprocess signaling a
-    // sibling process (exactly what clear_node_processes does, since the
-    // real node/npm processes it targets are never children of the Tauri
-    // process — they're launched via AppleScript into iTerm) reports
-    // success but the target stays alive. This reproduces with a minimal
-    // standalone binary outside cargo too, so it's a sandbox restriction
-    // on cross-process signal delivery, not a bug in this test harness.
-    // `kill -TERM`/`kill -KILL` via subprocess is standard, unrestricted
-    // Unix behavior on a real (unsandboxed) Mac — this is the same class
-    // of limitation as the missing Accessibility/screen-recording
-    // permissions already documented in Dock_Luncher/NOTES.md. Actual
-    // termination should be confirmed once by running the app for real
-    // (spec's verification step 6) outside this sandbox.
+    // NOTE on what this does NOT verify: whether the SIGTERM/SIGKILL this
+    // function issues actually terminates the target. The real node/npm
+    // processes it targets are never children of the Tauri process (they
+    // run in a terminal the app opened), so it signals siblings through a
+    // spawned `kill`. Some sandboxes block that cross-process delivery
+    // while still reporting success, so actual termination should be
+    // confirmed once by running the app for real.
     #[test]
     fn selects_exactly_the_matching_process() {
         let target_dir =
@@ -186,7 +252,7 @@ mod checkpoint9_manual_verify {
         let other_pid = other_child.id() as i32;
         let _guard = KillOnDrop(vec![target_child, other_child]);
 
-        std::thread::sleep(Duration::from_millis(300)); // let lsof see real cwds
+        std::thread::sleep(Duration::from_millis(300)); // let the cwds settle
 
         let matched: Vec<i32> = list_node_processes()
             .into_iter()

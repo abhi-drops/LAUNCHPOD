@@ -1,13 +1,12 @@
-use std::process::Command;
+use crate::platform::shell_command;
 
-/// Runs `check_command` via `sh -c`; `true` iff it exits 0. Any spawn
-/// failure is treated as "not running" rather than propagated, so a
-/// polling UI degrades gracefully instead of throwing.
+/// Runs `check_command` through the platform shell (`sh -c`, or PowerShell
+/// on Windows); `true` iff it exits 0. Any spawn failure is treated as "not
+/// running" rather than propagated, so a polling UI degrades gracefully
+/// instead of throwing.
 #[tauri::command]
 pub fn check_service_status(check_command: String) -> bool {
-    Command::new("sh")
-        .arg("-c")
-        .arg(&check_command)
+    shell_command(&check_command)
         .output()
         .map(|output| output.status.success())
         .unwrap_or(false)
@@ -15,9 +14,7 @@ pub fn check_service_status(check_command: String) -> bool {
 
 #[tauri::command]
 pub fn run_service_action(command: String) -> Result<(), String> {
-    let output = Command::new("sh")
-        .arg("-c")
-        .arg(&command)
+    let output = shell_command(&command)
         .output()
         .map_err(|e| format!("failed to run command: {e}"))?;
 
@@ -31,17 +28,27 @@ pub fn run_service_action(command: String) -> Result<(), String> {
 mod checkpoint8_manual_verify {
     use super::*;
 
+    // Commands for "succeeds", "fails" and "fails with stderr output" in the
+    // platform's own shell.
+    const OK: &str = if cfg!(windows) { "exit 0" } else { "true" };
+    const FAIL: &str = if cfg!(windows) { "exit 1" } else { "false" };
+    const FAIL_WITH_STDERR: &str = if cfg!(windows) {
+        "[Console]::Error.WriteLine('boom'); exit 1"
+    } else {
+        "echo boom >&2 && false"
+    };
+
     #[test]
     fn check_service_status_reflects_real_exit_code() {
-        assert!(check_service_status("true".into()));
-        assert!(!check_service_status("false".into()));
+        assert!(check_service_status(OK.into()));
+        assert!(!check_service_status(FAIL.into()));
         assert!(!check_service_status("this-command-does-not-exist-xyz".into()));
     }
 
     #[test]
     fn run_service_action_surfaces_stderr_on_failure() {
-        assert!(run_service_action("true".into()).is_ok());
-        let err = run_service_action("echo boom >&2 && false".into()).unwrap_err();
+        assert!(run_service_action(OK.into()).is_ok());
+        let err = run_service_action(FAIL_WITH_STDERR.into()).unwrap_err();
         assert_eq!(err, "boom");
     }
 }

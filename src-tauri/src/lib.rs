@@ -1,4 +1,5 @@
 mod launcher;
+mod platform;
 mod process_cleanup;
 mod project_store;
 mod quick_actions;
@@ -11,8 +12,9 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            launcher::open_in_iterm,
+            launcher::open_in_terminal,
             launcher::open_in_vscode,
+            platform::get_platform_info,
             project_store::list_projects,
             project_store::save_project,
             project_store::delete_project,
@@ -21,7 +23,7 @@ pub fn run() {
             shared_services::check_service_status,
             shared_services::run_service_action,
             process_cleanup::clear_node_processes,
-            quick_actions::clear_iterm2,
+            quick_actions::clear_terminal,
             quick_actions::clear_vscode,
             quick_actions::flush_redis_cache,
         ])

@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Settings, SharedService } from "../types";
 import { saveSettings } from "../lib/settingsStore";
 import CommandField from "./CommandField";
+import { serviceExamples, usePlatform } from "../lib/platform";
 
 const POLL_INTERVAL_MS = 5000;
 
@@ -26,6 +27,7 @@ function SharedServiceBar({ settings, onSettingsChange }: Props) {
   const [statuses, setStatuses] = useState<Record<string, boolean>>({});
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState<SharedService | null>(null);
+  const examples = serviceExamples(usePlatform()?.os);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,28 +117,28 @@ function SharedServiceBar({ settings, onSettingsChange }: Props) {
             value={adding.checkCommand}
             onChange={(checkCommand) => setAdding({ ...adding, checkCommand })}
             placeholder="Check command"
-            stepPlaceholder="e.g. pgrep -x nginx"
+            stepPlaceholder={examples.check}
           />
           <CommandField
             label="Start command"
             value={adding.startCommand}
             onChange={(startCommand) => setAdding({ ...adding, startCommand })}
             placeholder="Start command"
-            stepPlaceholder="e.g. brew services start nginx"
+            stepPlaceholder={examples.start}
           />
           <CommandField
             label="Stop command"
             value={adding.stopCommand}
             onChange={(stopCommand) => setAdding({ ...adding, stopCommand })}
             placeholder="Stop command"
-            stepPlaceholder="e.g. brew services stop nginx"
+            stepPlaceholder={examples.stop}
           />
           <CommandField
             label="Restart command"
             value={adding.restartCommand}
             onChange={(restartCommand) => setAdding({ ...adding, restartCommand })}
             placeholder="Restart command"
-            stepPlaceholder="e.g. brew services restart nginx"
+            stepPlaceholder={examples.restart}
           />
           <button type="button" onClick={saveNewService} disabled={!adding.name}>
             Add
